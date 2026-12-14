@@ -9,10 +9,11 @@ set BACKEND=%~dp0
 call :iniciar ms-productos
 call :iniciar ms-programas
 call :iniciar ms-colaboraciones
+call :iniciar ms-usuarios
 
 echo.
 echo Listo. Espera a que cada ventana diga "Started ...Application".
-echo Puertos: productos 8081, programas 8082, colaboraciones 8083.
+echo Puertos: productos 8081, programas 8082, colaboraciones 8083, usuarios 8084.
 pause
 exit /b
 
