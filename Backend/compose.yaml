@@ -61,5 +61,17 @@ services:
     ports:
       - "8083:8083"
 
+  ms-usuarios:
+    <<: *microservice
+    build:
+      context: .
+      args:
+        SERVICE: ms-usuarios
+    environment:
+      <<: *db-credentials
+      SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/corpaliv_usuarios
+    ports:
+      - "8084:8084"
+
 volumes:
   db-data:
