@@ -40,6 +40,15 @@ fun errorHttp(codigo: Int): HttpException {
     return HttpException(respuesta)
 }
 
+// Igual que errorHttp, pero el cuerpo trae el mensaje del servidor, como responden los
+// microservicios: { "mensaje": "Correo o contraseña incorrectos", "errores": {} }.
+fun errorHttpConMensaje(codigo: Int, mensaje: String): HttpException {
+    val json = "{\"mensaje\":\"$mensaje\",\"errores\":{}}"
+    val cuerpo = json.toResponseBody("application/json".toMediaType())
+    val respuesta = Response.error<Any>(codigo, cuerpo)
+    return HttpException(respuesta)
+}
+
 // Fecha en formato "dd/MM/yyyy" sumando días a hoy (negativo = días atrás).
 fun fechaDesdeHoy(dias: Int): String {
     val calendario = Calendar.getInstance()
