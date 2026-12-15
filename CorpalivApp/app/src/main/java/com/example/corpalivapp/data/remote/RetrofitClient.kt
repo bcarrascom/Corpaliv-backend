@@ -41,6 +41,10 @@ object RetrofitClient {
         crearRetrofit(ApiConfig.URL_COLABORACIONES).create(ColaboracionApiService::class.java)
     }
 
+    val usuarioApi: UsuarioApiService by lazy {
+        crearRetrofit(ApiConfig.URL_USUARIOS).create(UsuarioApiService::class.java)
+    }
+
     // Mismo cliente HTTP, otra URL base: la API externa del clima.
     val climaApi: ClimaApiService by lazy {
         crearRetrofit(ApiConfig.URL_CLIMA).create(ClimaApiService::class.java)
