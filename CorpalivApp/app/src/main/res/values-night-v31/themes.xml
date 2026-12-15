@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lo mismo en modo oscuro: fondo oscuro para que no aparezca un destello claro -->
+    <style name="Theme.CorpalivApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/corpaliv_fondo_oscuro</item>
+    </style>
+</resources>

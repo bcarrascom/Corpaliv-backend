@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 o superior: pantalla de inicio (splash) con el ícono sobre el fondo crema de la app -->
+    <style name="Theme.CorpalivApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/corpaliv_crema</item>
+    </style>
+</resources>

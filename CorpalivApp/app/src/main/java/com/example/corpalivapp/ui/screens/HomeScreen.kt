@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.corpalivapp.ui.components.FondoCorpaliv
+import com.example.corpalivapp.ui.components.LogoCorpaliv
 
 private val VerdeCorpaliv = Color(0xFF28594D)
 
@@ -59,6 +60,10 @@ fun HomeScreen(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
+                // Logo propio a la izquierda del nombre de la organización.
+                navigationIcon = {
+                    LogoCorpaliv(modifier = Modifier.padding(start = 12.dp, end = 4.dp))
+                },
                 title = {
                     Text(
                         text = "CORPALIV | Alba Lab",
