@@ -3,6 +3,7 @@ package com.example.corpalivapp.data.repository
 import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.data.model.ActualizacionPerfil
 import com.example.corpalivapp.data.model.CambioContrasena
+import com.example.corpalivapp.data.model.CambioRol
 import com.example.corpalivapp.data.model.ConfirmacionRecuperacion
 import com.example.corpalivapp.data.model.InicioSesion
 import com.example.corpalivapp.data.model.Registro
@@ -11,6 +12,7 @@ import com.example.corpalivapp.data.model.SolicitudRecuperacion
 import com.example.corpalivapp.data.model.Usuario
 import com.example.corpalivapp.data.remote.UsuarioApiService
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 // Intermediario entre los ViewModels de la cuenta y sus dos fuentes de datos:
 // - ms-usuarios (remoto): crea cuentas, valida contraseñas, guarda perfiles.
@@ -58,5 +60,28 @@ class UsuarioRepository(
 
     suspend fun cerrarSesion() {
         sesion.cerrar()
+    }
+
+    // ---------- Administración (el servidor exige rol ADMINISTRADOR) ----------
+
+    suspend fun listarUsuarios(): List<Usuario> {
+        return api.listar(idSesion())
+    }
+
+    suspend fun cambiarRol(idUsuario: Long, rolNuevo: String): Usuario {
+        return api.cambiarRol(idUsuario, idSesion(), CambioRol(rolNuevo))
+    }
+
+    suspend fun eliminarUsuario(idUsuario: Long) {
+        api.eliminar(idUsuario, idSesion())
+    }
+
+    // Id de quien tiene la sesión. Sin sesión se envía 0 y el servidor responde 404/401.
+    private suspend fun idSesion(): Long {
+        val usuario = sesion.usuario.first()
+        if (usuario == null) {
+            return ColaboracionRepository.SIN_SESION
+        }
+        return usuario.id
     }
 }
