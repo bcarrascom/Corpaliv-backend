@@ -83,7 +83,8 @@ no responde **503**.
 - **Recuperación de contraseña:** se pide un código de 6 dígitos que vence en 10 minutos y
   llega como **notificación** (simula el correo; si no hay permiso de notificaciones, se
   muestra en pantalla).
-- **Perfil:** ver el rol, editar nombre y organización, cambiar la contraseña y cerrar sesión.
+- **Perfil:** foto de perfil (tomada con la **cámara** o elegida de la **galería**), ver el
+  rol, editar nombre y organización, cambiar la contraseña y cerrar sesión.
 - La sesión queda guardada en el teléfono: al volver a abrir la app sigue iniciada.
 
 **Para donantes, empresas y colaboradores**
@@ -108,6 +109,16 @@ no responde **503**.
   un formulario validado (nombre, descripción, precio opcional, categoría y disponibilidad).
 - **Usuarios y roles:** ver todas las cuentas, cambiar su rol y eliminarlas (la propia
   cuenta no se puede cambiar ni eliminar).
+
+**Recursos nativos del teléfono**
+
+| Recurso | Dónde se usa | Permiso |
+|---|---|---|
+| **Cámara** (`TakePicture` + `FileProvider`) | Foto de perfil en "Mi perfil" | `CAMERA`, se pide la primera vez que se toca "Tomar foto". Si se niega, la app explica cómo activarlo. |
+| **Galería** (Photo Picker de Android) | Foto de perfil en "Mi perfil" | Ninguno: la persona elige una sola foto y la app recibe solo esa. |
+| **Notificaciones** | Confirmación de solicitud enviada y código de recuperación | `POST_NOTIFICATIONS` (Android 13 o superior). |
+| **Teléfono, correo y mapa** (intents) | Contacto directo en "Colabora con nosotros" | Ninguno: abren la app correspondiente del teléfono. |
+| **Red local** | Conexión con los microservicios del PC | `ACCESS_LOCAL_NETWORK` (Android 17), se pide al abrir la app. |
 
 **Identidad visual:** ícono y logo propios (un sol del alba, por Alba Lab) dibujados en
 vector, colores de la marca y pantalla de inicio con el ícono.
@@ -160,6 +171,7 @@ Controller (endpoints REST) ──► Service (lógica) ──► Repository (Sp
 |---|---|---|
 | **Externo:** microservicios + MySQL | Productos, programas, solicitudes y cuentas | Son datos compartidos: lo que envía un colaborador lo ve el equipo de vinculación en otro teléfono. Tienen que estar en un servidor. |
 | **Local:** DataStore (`SesionLocal`) | La sesión: id, nombre, correo, organización y rol de la cuenta | Es dato de este teléfono: permite abrir la app con la sesión iniciada sin volver a pedir la contraseña. La contraseña nunca se guarda en el teléfono. |
+| **Local:** almacenamiento interno (`AlmacenFotos`) | La foto de perfil, en `fotos/perfil_<id>.jpg` (una por cuenta, achicada a ~512 px) | Es una imagen personal de este teléfono: no hace falta subirla al servidor. Va en la carpeta privada de la app, que otras apps no pueden leer. |
 
 ## Endpoints
 
@@ -308,10 +320,10 @@ desarrollo local.
 
 ### App
 
-181 pruebas sobre la lógica de la app: validadores (colaboración, cuenta y producto),
+193 pruebas sobre la lógica de la app: validadores (colaboración, cuenta y producto),
 traductor del clima, roles, repositorios y ViewModels (éxito, sin conexión y error HTTP con
-el mensaje del servidor). La API y la sesión local se reemplazan por *mocks* con MockK, así
-que las pruebas no necesitan los microservicios.
+el mensaje del servidor) y foto de perfil. La API, la sesión local y el almacenamiento de
+fotos se reemplazan por *mocks* con MockK, así que las pruebas no necesitan los microservicios.
 
 ```powershell
 cd CorpalivApp
