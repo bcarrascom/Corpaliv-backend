@@ -20,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.corpalivapp.data.local.CorpalivDatabase
 import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.data.model.Colaboracion
+import com.example.corpalivapp.data.model.Producto
 import com.example.corpalivapp.roles.Rol
 import com.example.corpalivapp.ui.screens.LoginScreen
 import com.example.corpalivapp.ui.screens.PerfilScreen
@@ -27,9 +28,12 @@ import com.example.corpalivapp.ui.screens.RecuperarContrasenaScreen
 import com.example.corpalivapp.ui.screens.RegistroScreen
 import com.example.corpalivapp.viewmodel.CuentaViewModelFactory
 import com.example.corpalivapp.viewmodel.SesionViewModel
+import com.example.corpalivapp.ui.screens.AdminProductosScreen
+import com.example.corpalivapp.ui.screens.AdminUsuariosScreen
 import com.example.corpalivapp.ui.screens.CatalogoScreen
 import com.example.corpalivapp.ui.screens.ContactoScreen
 import com.example.corpalivapp.ui.screens.EditarSolicitudScreen
+import com.example.corpalivapp.ui.screens.FormularioProductoScreen
 import com.example.corpalivapp.ui.screens.HomeScreen
 import com.example.corpalivapp.ui.screens.PanelVinculacionScreen
 import com.example.corpalivapp.ui.screens.ProgramasScreen
@@ -51,6 +55,11 @@ fun AppNavigation(database: CorpalivDatabase, sesionLocal: SesionLocal) {
     // Solicitud elegida en "Mis solicitudes" para editar (null = ninguna).
     var solicitudEnEdicion by remember {
         mutableStateOf<Colaboracion?>(null)
+    }
+
+    // Producto elegido en "Administrar productos" para editar (null = producto nuevo).
+    var productoEnEdicion by remember {
+        mutableStateOf<Producto?>(null)
     }
 
     // Botón atrás del sistema: cada pantalla vuelve a la que la abrió (ver pantallaAnterior).
@@ -130,6 +139,53 @@ fun AppNavigation(database: CorpalivDatabase, sesionLocal: SesionLocal) {
                 }
             }
 
+            // ---------- Solo ADMINISTRADOR ----------
+
+            "admin_productos" -> {
+                if (!Rol.deUsuario(cuenta).puedeAdministrar()) {
+                    VolverSinPermiso(onVolver = { pantallaActual = "inicio" })
+                } else {
+                    AdminProductosScreen(
+                        onVolver = { pantallaActual = "inicio" },
+                        onNuevo = {
+                            productoEnEdicion = null
+                            pantallaActual = "producto_form"
+                        },
+                        onEditar = { producto ->
+                            productoEnEdicion = producto
+                            pantallaActual = "producto_form"
+                        },
+                        database = database,
+                        sesionLocal = sesionLocal
+                    )
+                }
+            }
+
+            "producto_form" -> {
+                if (!Rol.deUsuario(cuenta).puedeAdministrar()) {
+                    VolverSinPermiso(onVolver = { pantallaActual = "inicio" })
+                } else {
+                    FormularioProductoScreen(
+                        producto = productoEnEdicion,
+                        onVolver = { pantallaActual = "admin_productos" },
+                        database = database,
+                        sesionLocal = sesionLocal
+                    )
+                }
+            }
+
+            "admin_usuarios" -> {
+                if (cuenta == null || !Rol.deUsuario(cuenta).puedeAdministrar()) {
+                    VolverSinPermiso(onVolver = { pantallaActual = "inicio" })
+                } else {
+                    AdminUsuariosScreen(
+                        usuarioActual = cuenta,
+                        onVolver = { pantallaActual = "inicio" },
+                        sesionLocal = sesionLocal
+                    )
+                }
+            }
+
             "login" -> LoginScreen(
                 onVolver = { pantallaActual = "inicio" },
                 onIngresoExitoso = { pantallaActual = "inicio" },
@@ -169,6 +225,8 @@ fun AppNavigation(database: CorpalivDatabase, sesionLocal: SesionLocal) {
                 onContactoClick = { pantallaActual = "contacto" },
                 onSolicitudesClick = { pantallaActual = "solicitudes" },
                 onPanelClick = { pantallaActual = "panel" },
+                onAdminProductosClick = { pantallaActual = "admin_productos" },
+                onAdminUsuariosClick = { pantallaActual = "admin_usuarios" },
                 usuario = usuario,
                 onIniciarSesionClick = { pantallaActual = "login" },
                 onPerfilClick = { pantallaActual = "perfil" }
@@ -184,6 +242,9 @@ private fun pantallaAnterior(pantalla: String): String {
     }
     if (pantalla == "registro" || pantalla == "recuperar") {
         return "login"
+    }
+    if (pantalla == "producto_form") {
+        return "admin_productos"
     }
     return "inicio"
 }

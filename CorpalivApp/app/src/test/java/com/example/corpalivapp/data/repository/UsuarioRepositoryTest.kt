@@ -3,6 +3,7 @@ package com.example.corpalivapp.data.repository
 import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.data.model.ActualizacionPerfil
 import com.example.corpalivapp.data.model.CambioContrasena
+import com.example.corpalivapp.data.model.CambioRol
 import com.example.corpalivapp.data.model.ConfirmacionRecuperacion
 import com.example.corpalivapp.data.model.InicioSesion
 import com.example.corpalivapp.data.model.Registro
@@ -130,5 +131,40 @@ class UsuarioRepositoryTest {
         crearRepositorio().cerrarSesion()
 
         coVerify { sesion.cerrar() }
+    }
+
+    // ---------- Administración ----------
+
+    private val admin = Usuario(1, "Andrea Morales", "admin@corpaliv.cl", "CORPALIV", "ADMINISTRADOR")
+
+    @Test
+    fun listarUsuariosEnviaElIdDelAdministrador() = runTest {
+        every { sesion.usuario } returns flowOf(admin)
+        coEvery { api.listar(1) } returns listOf(admin, camila)
+
+        val resultado = crearRepositorio().listarUsuarios()
+
+        assertEquals(listOf(admin, camila), resultado)
+    }
+
+    @Test
+    fun cambiarRolArmaElCuerpoDelPatch() = runTest {
+        every { sesion.usuario } returns flowOf(admin)
+        val ascendida = camila.copy(rol = "VINCULACION")
+        coEvery { api.cambiarRol(3, 1, CambioRol("VINCULACION")) } returns ascendida
+
+        val resultado = crearRepositorio().cambiarRol(3, "VINCULACION")
+
+        assertEquals(ascendida, resultado)
+    }
+
+    @Test
+    fun eliminarUsuarioSinSesionEnviaElIdCero() = runTest {
+        every { sesion.usuario } returns flowOf(null)
+        coEvery { api.eliminar(3, 0) } just runs
+
+        crearRepositorio().eliminarUsuario(3)
+
+        coVerify { api.eliminar(3, 0) }
     }
 }

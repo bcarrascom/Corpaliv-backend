@@ -38,6 +38,10 @@ class CuentaViewModelFactory(
                 PerfilViewModel(repository) as T
             }
 
+            modelClass.isAssignableFrom(AdminUsuariosViewModel::class.java) -> {
+                AdminUsuariosViewModel(repository) as T
+            }
+
             else -> throw IllegalArgumentException(
                 "ViewModel desconocido: ${modelClass.name}"
             )

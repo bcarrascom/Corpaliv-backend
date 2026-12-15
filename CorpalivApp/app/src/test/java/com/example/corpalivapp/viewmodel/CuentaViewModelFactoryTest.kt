@@ -29,6 +29,7 @@ class CuentaViewModelFactoryTest {
         assertTrue(fabrica.create(RegistroViewModel::class.java) is RegistroViewModel)
         assertTrue(fabrica.create(RecuperacionViewModel::class.java) is RecuperacionViewModel)
         assertTrue(fabrica.create(PerfilViewModel::class.java) is PerfilViewModel)
+        assertTrue(fabrica.create(AdminUsuariosViewModel::class.java) is AdminUsuariosViewModel)
     }
 
     // Una clase cualquiera que la fábrica no conoce.

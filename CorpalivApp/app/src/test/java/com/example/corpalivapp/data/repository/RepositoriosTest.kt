@@ -52,9 +52,37 @@ class RepositoriosTest {
         val productos = listOf(Producto(1, "Velas", "Artesanales", 6990, "Producto", true))
         coEvery { api.listar() } returns productos
 
-        val resultado = ProductoRepository(api).obtenerTodos()
+        val resultado = ProductoRepository(api, sesionDe(null)).obtenerTodos()
 
         assertEquals(productos, resultado)
+    }
+
+    @Test
+    fun crearEditarYEliminarProductoEnvianElIdDeLaSesion() = runTest {
+        val api = mockk<ProductoApiService>()
+        val velas = Producto(1, "Velas", "Artesanales", 6990, "Producto", true)
+        coEvery { api.crear(4, velas) } returns velas
+        coEvery { api.actualizar(4, 1, velas) } returns velas
+        coEvery { api.eliminar(4, 1) } returns Unit
+        val repositorio = ProductoRepository(api, sesionDe(ana))
+
+        repositorio.crear(velas)
+        repositorio.actualizar(1, velas)
+        repositorio.eliminar(1)
+
+        coVerify { api.crear(4, velas) }
+        coVerify { api.actualizar(4, 1, velas) }
+        coVerify { api.eliminar(4, 1) }
+    }
+
+    @Test
+    fun productoSinSesionEnviaElIdCero() = runTest {
+        val api = mockk<ProductoApiService>()
+        coEvery { api.eliminar(0, 1) } returns Unit
+
+        ProductoRepository(api, sesionDe(null)).eliminar(1)
+
+        coVerify { api.eliminar(0, 1) }
     }
 
     // ---------- ColaboracionRepository ----------

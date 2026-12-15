@@ -48,6 +48,11 @@ data class RespuestaRecuperacion(
     val minutosVigencia: Int
 )
 
+// PATCH api/usuarios/{id}/rol  (solo Administrador): { "rol": "VINCULACION" }
+data class CambioRol(
+    val rol: String
+)
+
 // Cuerpo de las respuestas de error de los microservicios:
 // { "mensaje": "...", "errores": { "campo": "mensaje" } }
 data class RespuestaError(
