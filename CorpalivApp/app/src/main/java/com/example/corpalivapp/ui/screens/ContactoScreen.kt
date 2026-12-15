@@ -35,11 +35,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.corpalivapp.acciones.AccionesContacto
 import com.example.corpalivapp.data.local.CorpalivDatabase
+import com.example.corpalivapp.data.local.SesionLocal
+import com.example.corpalivapp.data.model.Usuario
 import com.example.corpalivapp.notificaciones.NotificacionColaboracion
+import com.example.corpalivapp.roles.Rol
 import com.example.corpalivapp.ui.components.FondoCorpaliv
 import com.example.corpalivapp.ui.components.FormularioColaboracion
 import com.example.corpalivapp.ui.components.TarjetaClima
 import com.example.corpalivapp.ui.components.TarjetaContactoDirecto
+import com.example.corpalivapp.ui.components.TarjetaIngresar
 import com.example.corpalivapp.viewmodel.ClimaViewModel
 import com.example.corpalivapp.viewmodel.ColaboracionViewModel
 import com.example.corpalivapp.viewmodel.CorpalivViewModelFactory
@@ -49,10 +53,15 @@ import kotlinx.coroutines.launch
 @Composable
 fun ContactoScreen(
     onVolver: () -> Unit,
-    database: CorpalivDatabase
+    database: CorpalivDatabase,
+    sesionLocal: SesionLocal,
+    // Sesión iniciada (null = Visitante): el Visitante ve todo menos el formulario.
+    usuario: Usuario?,
+    onIniciarSesion: () -> Unit
 ) {
-    val factory = remember(database) {
-        CorpalivViewModelFactory(database)
+    val rol = Rol.deUsuario(usuario)
+    val factory = remember(database, sesionLocal) {
+        CorpalivViewModelFactory(database, sesionLocal)
     }
 
     val colaboracionViewModel: ColaboracionViewModel =
@@ -67,6 +76,13 @@ fun ContactoScreen(
 
     LaunchedEffect(Unit) {
         climaViewModel.cargarClima()
+    }
+
+    // Con sesión, el formulario parte con el nombre, la organización y el correo de la cuenta.
+    LaunchedEffect(usuario) {
+        if (usuario != null) {
+            colaboracionViewModel.rellenarConSesion(usuario)
+        }
     }
 
     val estadoSnackbar = remember {
@@ -200,19 +216,26 @@ fun ContactoScreen(
                     alReintentar = { climaViewModel.cargarClima() }
                 )
 
-                Text(
-                    text = "Completa el formulario para expresar tu interés " +
-                            "en colaborar con CORPALIV.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                // Privilegio por rol: el Visitante no puede enviar solicitudes (polimorfismo de Rol).
+                if (rol.puedeEnviarSolicitudes()) {
+                    Text(
+                        text = "Completa el formulario para expresar tu interés " +
+                                "en colaborar con CORPALIV.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
 
-                FormularioColaboracion(
-                    formulario = formulario,
-                    viewModel = colaboracionViewModel,
-                    textoBoton = "Enviar solicitud",
-                    alEnviar = { colaboracionViewModel.enviarFormulario() }
-                )
+                    // El correo queda fijo: la solicitud se envía con el correo de la cuenta.
+                    FormularioColaboracion(
+                        formulario = formulario,
+                        viewModel = colaboracionViewModel,
+                        textoBoton = "Enviar solicitud",
+                        alEnviar = { colaboracionViewModel.enviarFormulario() },
+                        correoBloqueado = true
+                    )
+                } else {
+                    TarjetaIngresar(alIngresar = onIniciarSesion)
+                }
             }
         }
     }

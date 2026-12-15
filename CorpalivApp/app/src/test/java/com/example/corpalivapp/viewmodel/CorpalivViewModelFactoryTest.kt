@@ -3,6 +3,7 @@ package com.example.corpalivapp.viewmodel
 import androidx.lifecycle.ViewModel
 import com.example.corpalivapp.ReglaDispatcherPrincipal
 import com.example.corpalivapp.data.local.CorpalivDatabase
+import com.example.corpalivapp.data.local.SesionLocal
 import io.mockk.mockk
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -15,7 +16,10 @@ class CorpalivViewModelFactoryTest {
     @get:Rule
     val reglaDispatcher = ReglaDispatcherPrincipal()
 
-    private val fabrica = CorpalivViewModelFactory(mockk<CorpalivDatabase>(relaxed = true))
+    private val fabrica = CorpalivViewModelFactory(
+        mockk<CorpalivDatabase>(relaxed = true),
+        mockk<SesionLocal>(relaxed = true)
+    )
 
     @Test
     fun creaCadaViewModelDeLaApp() {

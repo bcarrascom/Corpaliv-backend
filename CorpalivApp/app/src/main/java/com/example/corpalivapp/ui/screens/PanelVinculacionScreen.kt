@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.corpalivapp.data.local.CorpalivDatabase
+import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.data.model.Colaboracion
 import com.example.corpalivapp.ui.components.FondoCorpaliv
 import com.example.corpalivapp.viewmodel.CorpalivViewModelFactory
@@ -51,10 +52,11 @@ private val ESTADOS = listOf("Pendiente", "Contactado", "Cerrada")
 @Composable
 fun PanelVinculacionScreen(
     onVolver: () -> Unit,
-    database: CorpalivDatabase
+    database: CorpalivDatabase,
+    sesionLocal: SesionLocal
 ) {
-    val factory = remember(database) {
-        CorpalivViewModelFactory(database)
+    val factory = remember(database, sesionLocal) {
+        CorpalivViewModelFactory(database, sesionLocal)
     }
 
     // key = "panel": instancia propia, para no mezclar su lista con la de "Mis solicitudes".

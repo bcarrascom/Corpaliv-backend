@@ -4,6 +4,7 @@ import com.example.corpalivapp.ReglaDispatcherPrincipal
 import com.example.corpalivapp.data.model.Colaboracion
 import com.example.corpalivapp.data.repository.ColaboracionRepository
 import com.example.corpalivapp.errorHttp
+import com.example.corpalivapp.errorHttpConMensaje
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -201,5 +202,20 @@ class SolicitudesViewModelTest {
         viewModel.cambiarEstado(solicitudAna, "Contactado")
 
         assertEquals("No se pudo cambiar el estado (error 400).", viewModel.estado.value.mensaje)
+    }
+
+    // ---------- Permisos del servidor (E3) ----------
+
+    @Test
+    fun sinPermisoParaVerTodasMuestraElMensajeDelServidor() {
+        coEvery { repositorio.obtenerTodas() } throws
+                errorHttpConMensaje(403, "Esta acción es solo para el equipo de CORPALIV")
+        val viewModel = SolicitudesViewModel(repositorio)
+
+        viewModel.cargarTodas()
+
+        val estado = viewModel.estado.value
+        assertFalse(estado.cargando)
+        assertEquals("Esta acción es solo para el equipo de CORPALIV", estado.error)
     }
 }

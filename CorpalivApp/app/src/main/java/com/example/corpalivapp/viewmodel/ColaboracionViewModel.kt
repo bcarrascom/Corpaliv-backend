@@ -3,6 +3,8 @@ package com.example.corpalivapp.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.corpalivapp.data.model.Colaboracion
+import com.example.corpalivapp.data.model.Usuario
+import com.example.corpalivapp.data.remote.LectorErrores
 import com.example.corpalivapp.data.repository.ColaboracionRepository
 import com.example.corpalivapp.validacion.ColaboracionValidador
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,6 +85,20 @@ class ColaboracionViewModel(
         )
     }
 
+    // Con sesión iniciada, el formulario parte con los datos de la cuenta (nombre, organización
+    // y correo). Solo si el formulario está vacío, para no borrar lo que la persona ya escribió.
+    fun rellenarConSesion(usuario: Usuario) {
+        val actual = _formulario.value
+        if (actual.nombre.isNotBlank() || actual.idEditando != null) {
+            return
+        }
+        _formulario.value = actual.copy(
+            nombre = usuario.nombre,
+            organizacion = usuario.organizacion,
+            correo = usuario.correo
+        )
+    }
+
     // CREAR: valida todo y, si no hay errores, envía la solicitud nueva (POST).
     fun enviarFormulario() {
         val validado = validarTodo()
@@ -105,7 +121,7 @@ class ColaboracionViewModel(
             } catch (e: IOException) {
                 marcarErrorEnvio("No se pudo conectar con el servidor. Tu solicitud no se envió.")
             } catch (e: HttpException) {
-                marcarErrorEnvio("El servidor rechazó la solicitud (${e.code()}). Revisa los datos.")
+                marcarErrorEnvio(LectorErrores.mensaje(e, "El servidor rechazó la solicitud (${e.code()}). Revisa los datos."))
             }
         }
     }
@@ -145,7 +161,7 @@ class ColaboracionViewModel(
             } catch (e: IOException) {
                 marcarErrorEnvio("No se pudo conectar con el servidor. Los cambios no se guardaron.")
             } catch (e: HttpException) {
-                marcarErrorEnvio("El servidor rechazó los cambios (${e.code()}). Revisa los datos.")
+                marcarErrorEnvio(LectorErrores.mensaje(e, "El servidor rechazó los cambios (${e.code()}). Revisa los datos."))
             }
         }
     }

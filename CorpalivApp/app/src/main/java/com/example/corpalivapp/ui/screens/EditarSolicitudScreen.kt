@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.corpalivapp.data.local.CorpalivDatabase
+import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.data.model.Colaboracion
 import com.example.corpalivapp.ui.components.FondoCorpaliv
 import com.example.corpalivapp.ui.components.FormularioColaboracion
@@ -38,10 +39,11 @@ import com.example.corpalivapp.viewmodel.CorpalivViewModelFactory
 fun EditarSolicitudScreen(
     colaboracion: Colaboracion,
     onVolver: () -> Unit,
-    database: CorpalivDatabase
+    database: CorpalivDatabase,
+    sesionLocal: SesionLocal
 ) {
-    val factory = remember(database) {
-        CorpalivViewModelFactory(database)
+    val factory = remember(database, sesionLocal) {
+        CorpalivViewModelFactory(database, sesionLocal)
     }
 
     // key = "edicion": otra instancia distinta a la del formulario de Contacto,
@@ -106,7 +108,8 @@ fun EditarSolicitudScreen(
                     formulario = formulario,
                     viewModel = edicionViewModel,
                     textoBoton = "Guardar cambios",
-                    alEnviar = { edicionViewModel.guardarCambios() }
+                    alEnviar = { edicionViewModel.guardarCambios() },
+                    correoBloqueado = true
                 )
             }
         }

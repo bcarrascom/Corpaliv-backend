@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.data.model.Usuario
+import com.example.corpalivapp.roles.Rol
 import com.example.corpalivapp.ui.components.BarraSuperior
 import com.example.corpalivapp.ui.components.BotonEnvio
 import com.example.corpalivapp.ui.components.CampoContrasena
@@ -124,7 +125,10 @@ private fun ResumenCuenta(usuario: Usuario) {
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
-            Text(text = "Rol: ${usuario.rol}", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = "Rol: ${Rol.deUsuario(usuario).nombreVisible}",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

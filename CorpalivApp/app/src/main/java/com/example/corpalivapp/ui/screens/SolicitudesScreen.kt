@@ -11,10 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -36,13 +33,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.corpalivapp.data.local.CorpalivDatabase
+import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.data.model.Colaboracion
-import com.example.corpalivapp.ui.components.CampoFormulario
+import com.example.corpalivapp.data.model.Usuario
 import com.example.corpalivapp.ui.components.FondoCorpaliv
 import com.example.corpalivapp.ui.components.TarjetaSolicitud
 import com.example.corpalivapp.viewmodel.CorpalivViewModelFactory
@@ -53,10 +50,13 @@ import com.example.corpalivapp.viewmodel.SolicitudesViewModel
 fun SolicitudesScreen(
     onVolver: () -> Unit,
     onEditar: (Colaboracion) -> Unit,
-    database: CorpalivDatabase
+    database: CorpalivDatabase,
+    sesionLocal: SesionLocal,
+    // Cuenta con la sesión iniciada: se muestran las solicitudes de su correo.
+    usuario: Usuario
 ) {
-    val factory = remember(database) {
-        CorpalivViewModelFactory(database)
+    val factory = remember(database, sesionLocal) {
+        CorpalivViewModelFactory(database, sesionLocal)
     }
 
     val solicitudesViewModel: SolicitudesViewModel =
@@ -70,9 +70,11 @@ fun SolicitudesScreen(
     // Solicitud que la persona quiere borrar; null = no hay diálogo abierto.
     var porEliminar by remember { mutableStateOf<Colaboracion?>(null) }
 
-    // Al entrar: si ya se había buscado un correo, se repite la búsqueda con datos frescos.
-    LaunchedEffect(Unit) {
-        solicitudesViewModel.recargar()
+    // Al entrar, se buscan las solicitudes del correo de la cuenta (ya no hay que escribirlo).
+    // El servidor igual revisa que ese correo sea el de quien pregunta.
+    LaunchedEffect(usuario.correo) {
+        solicitudesViewModel.cambiarCorreo(usuario.correo)
+        solicitudesViewModel.buscar()
     }
 
     // Muestra los avisos del ViewModel (por ejemplo "Solicitud eliminada.").
@@ -118,33 +120,11 @@ fun SolicitudesScreen(
             ) {
                 item {
                     Text(
-                        text = "Escribe el correo con que enviaste tus solicitudes " +
-                                "para ver en qué estado están.",
+                        text = "Solicitudes enviadas con tu cuenta (${usuario.correo}) " +
+                                "y el estado en que van.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                }
-
-                item {
-                    CampoFormulario(
-                        valor = estado.correo,
-                        alCambiar = solicitudesViewModel::cambiarCorreo,
-                        etiqueta = "Correo electrónico",
-                        icono = Icons.Filled.Email,
-                        error = estado.errorCorreo,
-                        tipoTeclado = KeyboardType.Email
-                    )
-                }
-
-                item {
-                    Button(
-                        onClick = { solicitudesViewModel.buscar() },
-                        enabled = !estado.cargando,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(imageVector = Icons.Filled.Search, contentDescription = null)
-                        Text(text = "Buscar", modifier = Modifier.padding(start = 8.dp))
-                    }
                 }
 
                 // Se muestra una sola de estas opciones según el estado.
@@ -174,7 +154,8 @@ fun SolicitudesScreen(
                 } else if (estado.correoBuscado.isNotBlank() && estado.solicitudes.isEmpty()) {
                     item {
                         Text(
-                            text = "No hay solicitudes con el correo ${estado.correoBuscado}.",
+                            text = "Todavía no has enviado solicitudes. Puedes hacerlo en " +
+                                    "\"Colabora con nosotros\".",
                             color = MaterialTheme.colorScheme.onBackground
                         )
                     }

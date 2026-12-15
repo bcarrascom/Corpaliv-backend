@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
 import com.example.corpalivapp.data.model.Usuario
+import com.example.corpalivapp.roles.Rol
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +50,9 @@ fun HomeScreen(
     onIniciarSesionClick: () -> Unit = {},
     onPerfilClick: () -> Unit = {}
 ) {
+    // Visitante si no hay sesión; si no, el rol de la cuenta.
+    val rol = Rol.deUsuario(usuario)
+
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
@@ -120,7 +124,7 @@ fun HomeScreen(
                     )
                 }
 
-                SaludoSesion(usuario = usuario)
+                SaludoSesion(usuario = usuario, rol = rol)
 
                 Text(
                     text = "Descubre cómo participar",
@@ -150,20 +154,25 @@ fun HomeScreen(
                     onClick = onContactoClick
                 )
 
-                SeccionCard(
-                    titulo = "Mis solicitudes",
-                    descripcion = "Revisa con tu correo el estado de las solicitudes que enviaste.",
-                    textoBoton = "Ver mis solicitudes",
-                    onClick = onSolicitudesClick
-                )
+                // Tarjetas según los privilegios del rol (cada Rol responde distinto).
+                if (rol.puedeEnviarSolicitudes()) {
+                    SeccionCard(
+                        titulo = "Mis solicitudes",
+                        descripcion = "Revisa el estado de las solicitudes que enviaste con tu cuenta.",
+                        textoBoton = "Ver mis solicitudes",
+                        onClick = onSolicitudesClick
+                    )
+                }
 
-                SeccionCard(
-                    titulo = "Panel de vinculación",
-                    descripcion = "Para el equipo de CORPALIV: revisa todas las solicitudes " +
-                            "recibidas y actualiza su estado.",
-                    textoBoton = "Abrir panel",
-                    onClick = onPanelClick
-                )
+                if (rol.puedeVerPanel()) {
+                    SeccionCard(
+                        titulo = "Panel de vinculación",
+                        descripcion = "Para el equipo de CORPALIV: revisa todas las solicitudes " +
+                                "recibidas y actualiza su estado.",
+                        textoBoton = "Abrir panel",
+                        onClick = onPanelClick
+                    )
+                }
             }
         }
     }
@@ -171,10 +180,10 @@ fun HomeScreen(
 
 // Dice con quién está la sesión. Sin sesión, la persona navega como Visitante.
 @Composable
-private fun SaludoSesion(usuario: Usuario?) {
+private fun SaludoSesion(usuario: Usuario?, rol: Rol) {
     var texto = "Estás navegando como visitante. Ingresa para enviar y seguir tus solicitudes."
     if (usuario != null) {
-        texto = "Hola, ${usuario.nombre} (${usuario.rol})"
+        texto = "Hola, ${usuario.nombre} (${rol.nombreVisible})"
     }
     Text(
         text = texto,
