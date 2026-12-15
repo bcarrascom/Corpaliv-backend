@@ -11,8 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import com.example.corpalivapp.data.model.Usuario
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,7 +43,11 @@ fun HomeScreen(
     onCatalogoClick: () -> Unit = {},
     onContactoClick: () -> Unit = {},
     onSolicitudesClick: () -> Unit = {},
-    onPanelClick: () -> Unit = {}
+    onPanelClick: () -> Unit = {},
+    // Sesión iniciada (null = Visitante) y accesos a la cuenta.
+    usuario: Usuario? = null,
+    onIniciarSesionClick: () -> Unit = {},
+    onPerfilClick: () -> Unit = {}
 ) {
     Scaffold(
         containerColor = Color.Transparent,
@@ -55,7 +65,22 @@ fun HomeScreen(
                             alpha = 0.92f
                         ),
                         titleContentColor = MaterialTheme.colorScheme.onSurface
-                    )
+                    ),
+                // A la derecha: "Ingresar" para el Visitante, o el ícono del perfil si hay sesión.
+                actions = {
+                    if (usuario == null) {
+                        TextButton(onClick = onIniciarSesionClick) {
+                            Text("Ingresar")
+                        }
+                    } else {
+                        IconButton(onClick = onPerfilClick) {
+                            Icon(
+                                imageVector = Icons.Filled.AccountCircle,
+                                contentDescription = "Mi perfil"
+                            )
+                        }
+                    }
+                }
             )
         }
     ) { paddingValues ->
@@ -94,6 +119,8 @@ fun HomeScreen(
                         fontSize = 16.sp
                     )
                 }
+
+                SaludoSesion(usuario = usuario)
 
                 Text(
                     text = "Descubre cómo participar",
@@ -140,6 +167,20 @@ fun HomeScreen(
             }
         }
     }
+}
+
+// Dice con quién está la sesión. Sin sesión, la persona navega como Visitante.
+@Composable
+private fun SaludoSesion(usuario: Usuario?) {
+    var texto = "Estás navegando como visitante. Ingresa para enviar y seguir tus solicitudes."
+    if (usuario != null) {
+        texto = "Hola, ${usuario.nombre} (${usuario.rol})"
+    }
+    Text(
+        text = texto,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onBackground
+    )
 }
 
 @Composable
