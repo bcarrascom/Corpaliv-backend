@@ -29,13 +29,15 @@ fun CampoFormulario(
     icono: ImageVector,                 // ícono que se muestra a la izquierda
     error: String?,                     // mensaje de error del ViewModel
     modifier: Modifier = Modifier,      // modificador para personalizar el campo
-    tipoTeclado: KeyboardType = KeyboardType.Text
+    tipoTeclado: KeyboardType = KeyboardType.Text,
+    soloLectura: Boolean = false        // true = se ve pero no se puede cambiar (ej: correo de la cuenta)
 ) {
     val hayError = error != null
     // componente reutilizable para todos los campos de texto
     OutlinedTextField(      // es el campo de texto
         value = valor,
         onValueChange = alCambiar,
+        readOnly = soloLectura,
         label = { Text(etiqueta) },
         leadingIcon = {
             Icon(imageVector = icono, contentDescription = null)

@@ -20,7 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.corpalivapp.data.local.CorpalivDatabase
 import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.data.model.Colaboracion
-import com.example.corpalivapp.data.model.Usuario
+import com.example.corpalivapp.roles.Rol
 import com.example.corpalivapp.ui.screens.LoginScreen
 import com.example.corpalivapp.ui.screens.PerfilScreen
 import com.example.corpalivapp.ui.screens.RecuperarContrasenaScreen
@@ -68,41 +68,67 @@ fun AppNavigation(database: CorpalivDatabase, sesionLocal: SesionLocal) {
         },
         label = "navegacion"
     ) { pantalla ->
+        // Copia local de la sesión: Kotlin no deja revisar null directo en un "by".
+        val cuenta = usuario
+
         when (pantalla) {
             "programas" -> ProgramasScreen(
                 onVolver = { pantallaActual = "inicio" },
-                database = database
+                database = database,
+                sesionLocal = sesionLocal
             )
 
             "catalogo" -> CatalogoScreen(
                 onVolver = { pantallaActual = "inicio" },
-                database = database
+                database = database,
+                sesionLocal = sesionLocal
             )
 
             "contacto" -> ContactoScreen(
                 onVolver = { pantallaActual = "inicio" },
-                database = database
+                database = database,
+                sesionLocal = sesionLocal,
+                usuario = cuenta,
+                onIniciarSesion = { pantallaActual = "login" }
             )
 
-            "solicitudes" -> SolicitudesScreen(
-                onVolver = { pantallaActual = "inicio" },
-                onEditar = { colaboracion ->
-                    solicitudEnEdicion = colaboracion
-                    pantallaActual = "editar"
-                },
-                database = database
-            )
+            // Solo con cuenta. Si se cerró la sesión estando aquí, vuelve al inicio.
+            "solicitudes" -> {
+                if (cuenta == null) {
+                    VolverSinPermiso(onVolver = { pantallaActual = "inicio" })
+                } else {
+                    SolicitudesScreen(
+                        onVolver = { pantallaActual = "inicio" },
+                        onEditar = { colaboracion ->
+                            solicitudEnEdicion = colaboracion
+                            pantallaActual = "editar"
+                        },
+                        database = database,
+                        sesionLocal = sesionLocal,
+                        usuario = cuenta
+                    )
+                }
+            }
 
             "editar" -> PantallaEditar(
                 colaboracion = solicitudEnEdicion,
                 onVolver = { pantallaActual = "solicitudes" },
-                database = database
+                database = database,
+                sesionLocal = sesionLocal
             )
 
-            "panel" -> PanelVinculacionScreen(
-                onVolver = { pantallaActual = "inicio" },
-                database = database
-            )
+            // Solo el equipo (Vinculación o Administrador). Lo decide el Rol, no la pantalla.
+            "panel" -> {
+                if (!Rol.deUsuario(cuenta).puedeVerPanel()) {
+                    VolverSinPermiso(onVolver = { pantallaActual = "inicio" })
+                } else {
+                    PanelVinculacionScreen(
+                        onVolver = { pantallaActual = "inicio" },
+                        database = database,
+                        sesionLocal = sesionLocal
+                    )
+                }
+            }
 
             "login" -> LoginScreen(
                 onVolver = { pantallaActual = "inicio" },
@@ -124,11 +150,18 @@ fun AppNavigation(database: CorpalivDatabase, sesionLocal: SesionLocal) {
                 sesionLocal = sesionLocal
             )
 
-            "perfil" -> PantallaPerfil(
-                usuario = usuario,
-                onVolver = { pantallaActual = "inicio" },
-                sesionLocal = sesionLocal
-            )
+            "perfil" -> {
+                if (cuenta == null) {
+                    VolverSinPermiso(onVolver = { pantallaActual = "inicio" })
+                } else {
+                    PerfilScreen(
+                        usuario = cuenta,
+                        onVolver = { pantallaActual = "inicio" },
+                        onSesionCerrada = { pantallaActual = "inicio" },
+                        sesionLocal = sesionLocal
+                    )
+                }
+            }
 
             else -> HomeScreen(
                 onProgramasClick = { pantallaActual = "programas" },
@@ -155,26 +188,13 @@ private fun pantallaAnterior(pantalla: String): String {
     return "inicio"
 }
 
-// Si no hay sesión (por ejemplo, se cerró desde otra pantalla), se vuelve al inicio
-// en vez de mostrar un perfil vacío. Mismo criterio que PantallaEditar.
+// Pantalla que el rol actual no puede ver (o que perdió la sesión): vuelve de inmediato.
+// Así ni siquiera por el botón atrás o al girar el teléfono se muestra algo sin permiso.
 @Composable
-private fun PantallaPerfil(
-    usuario: Usuario?,
-    onVolver: () -> Unit,
-    sesionLocal: SesionLocal
-) {
-    if (usuario == null) {
-        LaunchedEffect(Unit) {
-            onVolver()
-        }
-        return
+private fun VolverSinPermiso(onVolver: () -> Unit) {
+    LaunchedEffect(Unit) {
+        onVolver()
     }
-    PerfilScreen(
-        usuario = usuario,
-        onVolver = onVolver,
-        onSesionCerrada = onVolver,
-        sesionLocal = sesionLocal
-    )
 }
 
 // Si la app se recreó (por ejemplo al girar el teléfono) y se perdió la solicitud elegida,
@@ -183,18 +203,18 @@ private fun PantallaPerfil(
 private fun PantallaEditar(
     colaboracion: Colaboracion?,
     onVolver: () -> Unit,
-    database: CorpalivDatabase
+    database: CorpalivDatabase,
+    sesionLocal: SesionLocal
 ) {
     if (colaboracion == null) {
-        LaunchedEffect(Unit) {
-            onVolver()
-        }
+        VolverSinPermiso(onVolver = onVolver)
         return
     }
     EditarSolicitudScreen(
         colaboracion = colaboracion,
         onVolver = onVolver,
-        database = database
+        database = database,
+        sesionLocal = sesionLocal
     )
 }
 
