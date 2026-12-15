@@ -96,6 +96,7 @@ fun PerfilScreen(
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                SeccionFotoPerfil(idUsuario = usuario.id, estadoSnackbar = estadoSnackbar)
                 ResumenCuenta(usuario = usuario)
                 FormularioDatos(estado = estado, viewModel = perfilViewModel)
                 FormularioContrasena(estado = estado, viewModel = perfilViewModel)
