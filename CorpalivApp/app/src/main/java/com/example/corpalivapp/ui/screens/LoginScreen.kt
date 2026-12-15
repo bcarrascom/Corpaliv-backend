@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -29,6 +30,7 @@ import com.example.corpalivapp.ui.components.BotonEnvio
 import com.example.corpalivapp.ui.components.CampoContrasena
 import com.example.corpalivapp.ui.components.CampoFormulario
 import com.example.corpalivapp.ui.components.FondoCorpaliv
+import com.example.corpalivapp.ui.components.LogoCorpaliv
 import com.example.corpalivapp.viewmodel.CuentaViewModelFactory
 import com.example.corpalivapp.viewmodel.LoginViewModel
 
@@ -74,6 +76,11 @@ fun LoginScreen(
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                LogoCorpaliv(
+                    tamano = 96.dp,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+
                 Text(
                     text = "Ingresa para enviar y seguir tus solicitudes de colaboración.",
                     style = MaterialTheme.typography.bodyLarge,
