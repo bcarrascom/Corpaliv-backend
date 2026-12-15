@@ -27,8 +27,18 @@ class CorpalivViewModelFactory(
             }
 
             modelClass.isAssignableFrom(ProductoViewModel::class.java) -> {
-                val repository = ProductoRepository(RetrofitClient.productoApi)
+                val repository = ProductoRepository(RetrofitClient.productoApi, sesionLocal)
                 ProductoViewModel(repository) as T
+            }
+
+            modelClass.isAssignableFrom(AdminProductosViewModel::class.java) -> {
+                val repository = ProductoRepository(RetrofitClient.productoApi, sesionLocal)
+                AdminProductosViewModel(repository) as T
+            }
+
+            modelClass.isAssignableFrom(FormularioProductoViewModel::class.java) -> {
+                val repository = ProductoRepository(RetrofitClient.productoApi, sesionLocal)
+                FormularioProductoViewModel(repository) as T
             }
 
             modelClass.isAssignableFrom(ColaboracionViewModel::class.java) -> {
