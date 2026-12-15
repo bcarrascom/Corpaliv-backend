@@ -28,6 +28,8 @@ class CorpalivViewModelFactoryTest {
         assertTrue(fabrica.create(ColaboracionViewModel::class.java) is ColaboracionViewModel)
         assertTrue(fabrica.create(ClimaViewModel::class.java) is ClimaViewModel)
         assertTrue(fabrica.create(SolicitudesViewModel::class.java) is SolicitudesViewModel)
+        assertTrue(fabrica.create(AdminProductosViewModel::class.java) is AdminProductosViewModel)
+        assertTrue(fabrica.create(FormularioProductoViewModel::class.java) is FormularioProductoViewModel)
     }
 
     // Una clase cualquiera que la fábrica no conoce.
