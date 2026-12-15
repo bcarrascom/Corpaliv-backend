@@ -6,6 +6,8 @@ x-microservice: &microservice
 x-db-credentials: &db-credentials
   DB_USER: corpaliv
   DB_PASSWORD: corpaliv-local
+  # Dentro de Docker, ms-usuarios se encuentra por el nombre de su servicio.
+  USUARIOS_URL: http://ms-usuarios:8084
 
 services:
   db:
