@@ -45,6 +45,8 @@ fun HomeScreen(
     onContactoClick: () -> Unit = {},
     onSolicitudesClick: () -> Unit = {},
     onPanelClick: () -> Unit = {},
+    onAdminProductosClick: () -> Unit = {},
+    onAdminUsuariosClick: () -> Unit = {},
     // Sesión iniciada (null = Visitante) y accesos a la cuenta.
     usuario: Usuario? = null,
     onIniciarSesionClick: () -> Unit = {},
@@ -171,6 +173,22 @@ fun HomeScreen(
                                 "recibidas y actualiza su estado.",
                         textoBoton = "Abrir panel",
                         onClick = onPanelClick
+                    )
+                }
+
+                if (rol.puedeAdministrar()) {
+                    SeccionCard(
+                        titulo = "Administrar productos",
+                        descripcion = "Crea, edita y elimina los productos y servicios del catálogo.",
+                        textoBoton = "Administrar productos",
+                        onClick = onAdminProductosClick
+                    )
+
+                    SeccionCard(
+                        titulo = "Usuarios y roles",
+                        descripcion = "Revisa las cuentas y asigna el rol de cada persona.",
+                        textoBoton = "Gestionar usuarios",
+                        onClick = onAdminUsuariosClick
                     )
                 }
             }

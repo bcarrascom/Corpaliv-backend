@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 
 // Menú desplegable para elegir el tipo de colaboración.
 // Solo muestra las opciones y el error; el ViewModel decide si es válido.
@@ -32,7 +33,10 @@ fun SelectorTipo(
     opciones: List<String>,
     alElegir: (String) -> Unit,
     error: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // Por defecto es el tipo de colaboración; el formulario de productos lo usa para la categoría.
+    etiqueta: String = "Tipo de colaboración",
+    icono: ImageVector = Icons.Filled.VolunteerActivism
 ) {
     var abierto by remember { mutableStateOf(false) }
     // abierto guarda si el menú está desplegado. remember lo mantiene entre redibujos.
@@ -47,9 +51,9 @@ fun SelectorTipo(
             value = seleccionado,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Tipo de colaboración") },
+            label = { Text(etiqueta) },
             leadingIcon = {
-                Icon(imageVector = Icons.Filled.VolunteerActivism, contentDescription = null)
+                Icon(imageVector = icono, contentDescription = null)
             },
             trailingIcon = {    // es la flecha ▼/▲
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = abierto)
