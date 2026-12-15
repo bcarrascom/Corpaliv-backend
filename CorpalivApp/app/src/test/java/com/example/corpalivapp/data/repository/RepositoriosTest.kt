@@ -1,16 +1,20 @@
 package com.example.corpalivapp.data.repository
 
+import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.data.model.CambioEstado
 import com.example.corpalivapp.data.model.ClimaActual
 import com.example.corpalivapp.data.model.Colaboracion
 import com.example.corpalivapp.data.model.Producto
 import com.example.corpalivapp.data.model.RespuestaClima
+import com.example.corpalivapp.data.model.Usuario
 import com.example.corpalivapp.data.remote.ClimaApiService
 import com.example.corpalivapp.data.remote.ColaboracionApiService
 import com.example.corpalivapp.data.remote.ProductoApiService
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -31,6 +35,15 @@ class RepositoriosTest {
         aceptaContacto = true
     )
 
+    // Sesión iniciada de Ana (id 4): el repositorio de colaboraciones envía ese id en X-Usuario-Id.
+    private val ana = Usuario(4, "Ana Pérez", "ana@ejemplo.cl", "Empresa Demo", "COLABORADOR")
+
+    private fun sesionDe(usuario: Usuario?): SesionLocal {
+        val sesion = mockk<SesionLocal>()
+        every { sesion.usuario } returns flowOf(usuario)
+        return sesion
+    }
+
     // ---------- ProductoRepository ----------
 
     @Test
@@ -47,53 +60,63 @@ class RepositoriosTest {
     // ---------- ColaboracionRepository ----------
 
     @Test
-    fun obtenerTodasPideLaListaSinFiltrarPorCorreo() = runTest {
+    fun obtenerTodasPideLaListaSinFiltrarPorCorreoConElIdDeLaSesion() = runTest {
         val api = mockk<ColaboracionApiService>()
-        coEvery { api.listar(null) } returns listOf(solicitud)
+        coEvery { api.listar(4, null) } returns listOf(solicitud)
 
-        val resultado = ColaboracionRepository(api).obtenerTodas()
+        val resultado = ColaboracionRepository(api, sesionDe(ana)).obtenerTodas()
 
         assertEquals(listOf(solicitud), resultado)
-        coVerify { api.listar(null) }
+        coVerify { api.listar(4, null) }
     }
 
     @Test
     fun obtenerPorCorreoEnviaElCorreoComoFiltro() = runTest {
         val api = mockk<ColaboracionApiService>()
-        coEvery { api.listar("ana@ejemplo.cl") } returns listOf(solicitud)
+        coEvery { api.listar(4, "ana@ejemplo.cl") } returns listOf(solicitud)
 
-        ColaboracionRepository(api).obtenerPorCorreo("ana@ejemplo.cl")
+        ColaboracionRepository(api, sesionDe(ana)).obtenerPorCorreo("ana@ejemplo.cl")
 
-        coVerify { api.listar("ana@ejemplo.cl") }
+        coVerify { api.listar(4, "ana@ejemplo.cl") }
+    }
+
+    @Test
+    fun sinSesionEnviaElIdCeroYElServidorDecide() = runTest {
+        val api = mockk<ColaboracionApiService>()
+        coEvery { api.listar(ColaboracionRepository.SIN_SESION, null) } returns emptyList()
+
+        ColaboracionRepository(api, sesionDe(null)).obtenerTodas()
+
+        coVerify { api.listar(0, null) }
     }
 
     @Test
     fun crearActualizarYEliminarLlamanAlEndpointCorrecto() = runTest {
         val api = mockk<ColaboracionApiService>()
-        coEvery { api.crear(solicitud) } returns solicitud
-        coEvery { api.actualizar(7, solicitud) } returns solicitud
-        coEvery { api.eliminar(7) } returns Unit
-        val repositorio = ColaboracionRepository(api)
+        coEvery { api.crear(4, solicitud) } returns solicitud
+        coEvery { api.actualizar(4, 7, solicitud) } returns solicitud
+        coEvery { api.eliminar(4, 7) } returns Unit
+        val repositorio = ColaboracionRepository(api, sesionDe(ana))
 
         repositorio.crear(solicitud)
         repositorio.actualizar(7, solicitud)
         repositorio.eliminar(7)
 
-        coVerify { api.crear(solicitud) }
-        coVerify { api.actualizar(7, solicitud) }
-        coVerify { api.eliminar(7) }
+        coVerify { api.crear(4, solicitud) }
+        coVerify { api.actualizar(4, 7, solicitud) }
+        coVerify { api.eliminar(4, 7) }
     }
 
     @Test
     fun cambiarEstadoArmaElCuerpoDelPatch() = runTest {
         val api = mockk<ColaboracionApiService>()
         val cerrada = solicitud.copy(estado = "Cerrada")
-        coEvery { api.cambiarEstado(7, CambioEstado("Cerrada")) } returns cerrada
+        coEvery { api.cambiarEstado(4, 7, CambioEstado("Cerrada")) } returns cerrada
 
-        val resultado = ColaboracionRepository(api).cambiarEstado(7, "Cerrada")
+        val resultado = ColaboracionRepository(api, sesionDe(ana)).cambiarEstado(7, "Cerrada")
 
         assertEquals("Cerrada", resultado.estado)
-        coVerify { api.cambiarEstado(7, CambioEstado("Cerrada")) }
+        coVerify { api.cambiarEstado(4, 7, CambioEstado("Cerrada")) }
     }
 
     // ---------- ClimaRepository ----------

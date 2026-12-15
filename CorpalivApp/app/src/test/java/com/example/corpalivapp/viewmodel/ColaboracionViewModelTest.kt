@@ -2,8 +2,10 @@ package com.example.corpalivapp.viewmodel
 
 import com.example.corpalivapp.ReglaDispatcherPrincipal
 import com.example.corpalivapp.data.model.Colaboracion
+import com.example.corpalivapp.data.model.Usuario
 import com.example.corpalivapp.data.repository.ColaboracionRepository
 import com.example.corpalivapp.errorHttp
+import com.example.corpalivapp.errorHttpConMensaje
 import com.example.corpalivapp.fechaDesdeHoy
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -228,5 +230,53 @@ class ColaboracionViewModelTest {
         val formulario = viewModel.formulario.value
         assertNull(formulario.idEditando)
         assertEquals("", formulario.nombre)
+    }
+
+    // ---------- Datos de la sesión y mensajes del servidor (E3) ----------
+
+    private val ana = Usuario(4, "Ana Pérez", "ana@ejemplo.cl", "Empresa Demo", "COLABORADOR")
+
+    @Test
+    fun rellenarConSesionLlenaNombreOrganizacionYCorreo() {
+        val viewModel = ColaboracionViewModel(repositorio)
+
+        viewModel.rellenarConSesion(ana)
+
+        val formulario = viewModel.formulario.value
+        assertEquals("Ana Pérez", formulario.nombre)
+        assertEquals("Empresa Demo", formulario.organizacion)
+        assertEquals("ana@ejemplo.cl", formulario.correo)
+    }
+
+    @Test
+    fun rellenarConSesionNoBorraLoQueLaPersonaYaEscribio() {
+        val viewModel = ColaboracionViewModel(repositorio)
+        viewModel.cambiarNombre("Ana María")
+
+        viewModel.rellenarConSesion(ana)
+
+        assertEquals("Ana María", viewModel.formulario.value.nombre)
+    }
+
+    @Test
+    fun rellenarConSesionNoTocaUnaSolicitudEnEdicion() {
+        val viewModel = ColaboracionViewModel(repositorio)
+        viewModel.cargarParaEditar(guardada.copy(nombreContacto = ""))
+
+        viewModel.rellenarConSesion(ana)
+
+        assertEquals("", viewModel.formulario.value.nombre)
+    }
+
+    @Test
+    fun envioRechazadoMuestraElMensajeDelServidor() {
+        coEvery { repositorio.crear(any()) } throws
+                errorHttpConMensaje(401, "Debes iniciar sesión para hacer esta acción")
+        val viewModel = ColaboracionViewModel(repositorio)
+        llenarFormularioValido(viewModel)
+
+        viewModel.enviarFormulario()
+
+        assertEquals("Debes iniciar sesión para hacer esta acción", viewModel.formulario.value.errorEnvio)
     }
 }

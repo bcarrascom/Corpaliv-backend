@@ -98,7 +98,8 @@ tasks.register<JacocoReport>("reporteCobertura") {
             "**/viewmodel/**",
             "**/data/repository/**",
             "**/validacion/**",
-            "**/clima/**"
+            "**/clima/**",
+            "**/roles/**"
         )
     }
 
