@@ -3,6 +3,7 @@ package com.example.corpalivapp.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.corpalivapp.data.model.Colaboracion
+import com.example.corpalivapp.data.remote.LectorErrores
 import com.example.corpalivapp.data.repository.ColaboracionRepository
 import com.example.corpalivapp.validacion.ColaboracionValidador
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,7 +59,7 @@ class SolicitudesViewModel(
                 )
             } catch (e: HttpException) {
                 _estado.value = _estado.value.copy(
-                    mensaje = "No se pudo eliminar (error ${e.code()})."
+                    mensaje = LectorErrores.mensaje(e, "No se pudo eliminar (error ${e.code()}).")
                 )
             }
         }
@@ -84,7 +85,7 @@ class SolicitudesViewModel(
                 )
             } catch (e: HttpException) {
                 _estado.value = _estado.value.copy(
-                    mensaje = "No se pudo cambiar el estado (error ${e.code()})."
+                    mensaje = LectorErrores.mensaje(e, "No se pudo cambiar el estado (error ${e.code()}).")
                 )
             }
         }
@@ -119,7 +120,7 @@ class SolicitudesViewModel(
             } catch (e: HttpException) {
                 _estado.value = _estado.value.copy(
                     cargando = false,
-                    error = "El servidor respondió con un error (${e.code()})."
+                    error = LectorErrores.mensaje(e, "El servidor respondió con un error (${e.code()}).")
                 )
             }
         }
