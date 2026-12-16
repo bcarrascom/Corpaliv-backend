@@ -43,7 +43,7 @@ con las tareas repartidas y el enlace a cada pull request.
 
 | Parte | Tecnologías |
 |---|---|
-| App | Kotlin, Jetpack Compose, Material 3, ViewModel + StateFlow (MVVM), Retrofit 3, Gson, OkHttp, DataStore |
+| App | Kotlin, Jetpack Compose, Material 3, ViewModel + StateFlow (MVVM), Retrofit 3, Gson, OkHttp, DataStore, Room |
 | Microservicios | Java 17, Spring Boot 4.2, Spring Web, Spring Data JPA, Bean Validation, BCrypt (`spring-security-crypto`), RestClient, Maven Wrapper |
 | Base de datos | MySQL de XAMPP (MariaDB), una base por microservicio |
 | API externa | [Open-Meteo](https://open-meteo.com) (clima actual, sin clave) |
@@ -89,7 +89,8 @@ no responde **503**.
 
 **Para donantes, empresas y colaboradores**
 - **Inicio** con el propósito de CORPALIV y tarjetas según el rol de la sesión.
-- **Programas de inclusión** de la organización.
+- **Programas de inclusión** desde `ms-programas`, con **favoritos** (estrella) guardados en el
+  teléfono con Room.
 - **Catálogo de productos y servicios** desde `ms-productos`: categoría, precio en pesos
   ("Precio a convenir" para servicios), disponibilidad y detalle expandible.
 - **Formulario "Colabora con nosotros"** con validación por campo (nombre, organización,
@@ -129,24 +130,34 @@ como "Esta acción es solo para administradores") y un botón **Reintentar**.
 
 ### Capturas
 
-| Inicio | Catálogo | Colabora con nosotros |
+| Inicio | Iniciar sesión | Mi perfil (foto) |
 |---|---|---|
-| ![Inicio](docs/capturas/inicio.png) | ![Catálogo](docs/capturas/catalogo.png) | ![Formulario](docs/capturas/colaborar.png) |
+| ![Inicio](docs/capturas/inicio.png) | ![Iniciar sesión](docs/capturas/login.png) | ![Mi perfil](docs/capturas/perfil.png) |
 
-| Mis solicitudes | Panel de vinculación |
-|---|---|
-| ![Mis solicitudes](docs/capturas/solicitudes.png) | ![Panel](docs/capturas/panel.png) |
+| Programas (favoritos) | Catálogo | Colabora con nosotros |
+|---|---|---|
+| ![Programas](docs/capturas/programas.png) | ![Catálogo](docs/capturas/catalogo.png) | ![Formulario](docs/capturas/colaborar.png) |
+
+| Mis solicitudes | Panel de vinculación | Administrar productos |
+|---|---|---|
+| ![Mis solicitudes](docs/capturas/solicitudes.png) | ![Panel](docs/capturas/panel.png) | ![Administrar productos](docs/capturas/admin_productos.png) |
+
+| Usuarios y roles |
+|---|
+| ![Usuarios y roles](docs/capturas/usuarios.png) |
 
 ## Arquitectura
 
 **App (MVVM):**
 ```
 Pantalla (Compose) ──► ViewModel (StateFlow) ──► Repository ──► ApiService (Retrofit) ──► microservicio / API externa
-                                                     └────────► SesionLocal (DataStore) ──► sesión guardada en el teléfono
+                                                     ├────────► SesionLocal (DataStore) ──► sesión guardada en el teléfono
+                                                     └────────► ProgramaFavoritoDao (Room) ──► favoritos guardados en el teléfono
 ```
 - Las pantallas solo muestran el estado y avisan las acciones al ViewModel.
 - Los ViewModels validan, llaman al repositorio y manejan los errores de red.
-- Los repositorios aíslan de dónde vienen los datos (red o almacenamiento local).
+- Los repositorios aíslan de dónde vienen los datos (red o almacenamiento local). `ProgramaRepository`
+  junta las dos fuentes: los programas desde la red y los favoritos desde Room.
 - Los roles son una **clase sellada** `Rol` con una subclase por rol: cada una sobrescribe
   solo los permisos que tiene (herencia y polimorfismo). La interfaz pregunta
   `rol.puedeAdministrar()` sin saber qué rol es.
@@ -172,6 +183,7 @@ Controller (endpoints REST) ──► Service (lógica) ──► Repository (Sp
 | **Externo:** microservicios + MySQL | Productos, programas, solicitudes y cuentas | Son datos compartidos: lo que envía un colaborador lo ve el equipo de vinculación en otro teléfono. Tienen que estar en un servidor. |
 | **Local:** DataStore (`SesionLocal`) | La sesión: id, nombre, correo, organización y rol de la cuenta | Es dato de este teléfono: permite abrir la app con la sesión iniciada sin volver a pedir la contraseña. La contraseña nunca se guarda en el teléfono. |
 | **Local:** almacenamiento interno (`AlmacenFotos`) | La foto de perfil, en `fotos/perfil_<id>.jpg` (una por cuenta, achicada a ~512 px) | Es una imagen personal de este teléfono: no hace falta subirla al servidor. Va en la carpeta privada de la app, que otras apps no pueden leer. |
+| **Local:** Room (`ProgramaFavorito` + `ProgramaFavoritoDao`) | Los ids de los programas marcados como favoritos | Es una preferencia de este teléfono. El DAO devuelve un `Flow`: cuando cambia la tabla, la estrella se actualiza sola. |
 
 ## Endpoints
 
@@ -243,7 +255,8 @@ vista desde el emulador).
 ### Requisitos
 - **JDK 17** (revisar con `java -version`). Maven no hace falta: cada microservicio trae Maven Wrapper.
 - **XAMPP** con MySQL (MariaDB).
-- **Android Studio** con el SDK de Android 37 y un emulador.
+- **Android Studio 2026.2 o más nuevo** (el proyecto usa AGP 9.4 y compila con el JDK 25 de
+  JetBrains que trae Android Studio), con el SDK de Android 37 y un emulador.
 - Conexión a internet la primera vez (se descargan las dependencias).
 
 ### 1. Base de datos
@@ -289,6 +302,16 @@ adb uninstall com.example.corpalivapp
 adb install apk\CorpalivApp-release.apk
 ```
 
+### Si algo falla
+
+| Síntoma | Solución |
+|---|---|
+| Gradle Sync: `jlink executable ... does not exist` | Gradle tomó un Java 25 sin `jlink` (por ejemplo, el de la extensión Java de VS Code). En **Settings → Build Tools → Gradle → Advanced**, elegir **Vendor: JetBrains**. Si no hay un JDK 25 de JetBrains, Gradle lo descarga solo (necesita internet). |
+| La app muestra "No se pudo conectar con el servidor" | Revisar que los microservicios estén arriba y que el permiso de **dispositivos cercanos** esté concedido (Ajustes → Apps → Corpaliv → Permisos). |
+| Microservicio: `Communications link failure` | MySQL está apagado: **Start** en XAMPP y volver a arrancar el microservicio. |
+| Microservicio: `Access denied for user 'root'` | El MySQL tiene clave: `$env:DB_PASSWORD="la-clave"` y arrancar desde esa misma terminal. |
+| `adb install` falla con `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Hay instalada una versión con otra firma (debug): `adb uninstall com.example.corpalivapp` y volver a instalar. |
+
 ## Ejecutar el backend con Docker (alternativa)
 
 Abre Docker Desktop con contenedores Linux, o usa Docker Engine con el plugin Docker Compose.
@@ -320,7 +343,7 @@ desarrollo local.
 
 ### App
 
-193 pruebas sobre la lógica de la app: validadores (colaboración, cuenta y producto),
+201 pruebas sobre la lógica de la app: validadores (colaboración, cuenta y producto),
 traductor del clima, roles, repositorios y ViewModels (éxito, sin conexión y error HTTP con
 el mensaje del servidor) y foto de perfil. La API, la sesión local y el almacenamiento de
 fotos se reemplazan por *mocks* con MockK, así que las pruebas no necesitan los microservicios.
@@ -330,7 +353,7 @@ cd CorpalivApp
 .\gradlew.bat reporteCobertura
 ```
 Reporte: `CorpalivApp/app/build/reports/jacoco/reporteCobertura/html/index.html`.
-Cobertura de la lógica (ViewModels, repositorios, validación, clima y roles): **98,9% de líneas**.
+Cobertura de la lógica (ViewModels, repositorios, validación, clima y roles): **99% de líneas**.
 
 ![Cobertura](docs/cobertura.png)
 
@@ -343,6 +366,7 @@ de contraseñas se reemplazan por *mocks*: no se usa la base de datos ni se leva
 | Microservicio | Pruebas | Cobertura (service y permisos) |
 |---|---|---|
 | ms-productos | 15 | 100% |
+| ms-programas | 16 | 100% |
 | ms-colaboraciones | 17 | 100% |
 | ms-usuarios | 22 | 100% |
 
@@ -358,10 +382,12 @@ necesita MySQL encendido.
 
 `ProgramaServiceTest` contiene nueve pruebas unitarias con JUnit y Mockito para el
 listado, la búsqueda por ID, la creación, la actualización y la eliminación.
+`VerificadorPermisosTest` agrega siete pruebas de los permisos por rol (las mismas reglas
+que en ms-productos).
 
 ```powershell
 cd Backend\ms-programas
-.\mvnw.cmd test "-Dtest=ProgramaServiceTest"
+.\mvnw.cmd test "-Dtest=*Test"
 ```
 
 ## APK firmado
