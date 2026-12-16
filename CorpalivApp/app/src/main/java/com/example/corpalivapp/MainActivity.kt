@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.example.corpalivapp.ui.screens.HomeScreen
 import com.example.corpalivapp.ui.theme.MiAppTheme
 import com.example.corpalivapp.notificaciones.NotificacionColaboracion
+import com.example.corpalivapp.notificaciones.NotificacionCuenta
 import com.example.corpalivapp.permisos.PermisoRedLocal
 
 class MainActivity :
@@ -28,6 +29,7 @@ class MainActivity :
         )
         enableEdgeToEdge()
         NotificacionColaboracion.crearCanal(this)   // registra el canal al arrancar la app
+        NotificacionCuenta.crearCanal(this)
         if (PermisoRedLocal.falta(this)) {
             pedirPermisoRedLocal.launch(PermisoRedLocal.PERMISO)
         }

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.corpalivapp.data.local.CorpalivDatabase
+import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.viewmodel.CorpalivViewModelFactory
 import com.example.corpalivapp.viewmodel.ProgramaViewModel
 import androidx.compose.material3.CardDefaults
@@ -27,10 +28,11 @@ import com.example.corpalivapp.ui.components.FondoCorpaliv
 @Composable
 fun ProgramasScreen(
     onVolver: () -> Unit,
-    database: CorpalivDatabase
+    database: CorpalivDatabase,
+    sesionLocal: SesionLocal
 )
 {
-    val factory = CorpalivViewModelFactory(database)
+    val factory = CorpalivViewModelFactory(database, sesionLocal)
     val programaViewModel: ProgramaViewModel =
         viewModel(factory = factory)
 

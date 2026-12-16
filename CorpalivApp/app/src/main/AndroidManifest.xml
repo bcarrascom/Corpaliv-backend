@@ -5,6 +5,13 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 17+: necesario para conectarse a direcciones de la red local (los microservicios en el PC). -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- Foto de perfil: permiso de cámara (se pide al tocar "Tomar foto").
+         La galería usa el Photo Picker de Android, que no necesita permiso. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- required="false": la app también se instala en equipos sin cámara (queda la galería). -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -27,6 +34,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Presta a la app de cámara un permiso temporal para escribir la foto en filesDir/fotos
+             (ver res/xml/rutas_fotos.xml y data/local/AlmacenFotos). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fotos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rutas_fotos" />
+        </provider>
     </application>
 
 </manifest>

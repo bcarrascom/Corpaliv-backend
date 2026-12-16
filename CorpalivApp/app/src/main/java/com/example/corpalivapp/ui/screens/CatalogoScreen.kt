@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.corpalivapp.data.local.CorpalivDatabase
+import com.example.corpalivapp.data.local.SesionLocal
 import com.example.corpalivapp.ui.components.FondoCorpaliv
 import com.example.corpalivapp.ui.components.TarjetaProducto
 import com.example.corpalivapp.viewmodel.CatalogoEstado
@@ -46,10 +47,11 @@ import com.example.corpalivapp.viewmodel.ProductoViewModel
 @Composable
 fun CatalogoScreen(
     onVolver: () -> Unit,
-    database: CorpalivDatabase
+    database: CorpalivDatabase,
+    sesionLocal: SesionLocal
 ) {
-    val factory = remember(database) {
-        CorpalivViewModelFactory(database)
+    val factory = remember(database, sesionLocal) {
+        CorpalivViewModelFactory(database, sesionLocal)
     }
 
     val productoViewModel: ProductoViewModel =

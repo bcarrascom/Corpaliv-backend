@@ -98,7 +98,8 @@ tasks.register<JacocoReport>("reporteCobertura") {
             "**/viewmodel/**",
             "**/data/repository/**",
             "**/validacion/**",
-            "**/clima/**"
+            "**/clima/**",
+            "**/roles/**"
         )
     }
 
@@ -137,4 +138,5 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp.logging.interceptor)
+    implementation(libs.androidx.datastore.preferences)
 }

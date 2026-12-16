@@ -26,7 +26,9 @@ fun FormularioColaboracion(
     formulario: FormularioColaboracionEstado,
     viewModel: ColaboracionViewModel,
     textoBoton: String,
-    alEnviar: () -> Unit
+    alEnviar: () -> Unit,
+    // true con sesión iniciada: el correo es el de la cuenta y no se cambia aquí.
+    correoBloqueado: Boolean = false
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         CampoFormulario(
@@ -51,7 +53,8 @@ fun FormularioColaboracion(
             etiqueta = "Correo electrónico",
             icono = Icons.Filled.Email,
             error = formulario.errorCorreo,
-            tipoTeclado = KeyboardType.Email
+            tipoTeclado = KeyboardType.Email,
+            soloLectura = correoBloqueado
         )
 
         SelectorTipo(

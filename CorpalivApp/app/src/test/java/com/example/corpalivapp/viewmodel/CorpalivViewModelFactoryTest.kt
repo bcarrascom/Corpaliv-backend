@@ -3,6 +3,7 @@ package com.example.corpalivapp.viewmodel
 import androidx.lifecycle.ViewModel
 import com.example.corpalivapp.ReglaDispatcherPrincipal
 import com.example.corpalivapp.data.local.CorpalivDatabase
+import com.example.corpalivapp.data.local.SesionLocal
 import io.mockk.mockk
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -15,7 +16,10 @@ class CorpalivViewModelFactoryTest {
     @get:Rule
     val reglaDispatcher = ReglaDispatcherPrincipal()
 
-    private val fabrica = CorpalivViewModelFactory(mockk<CorpalivDatabase>(relaxed = true))
+    private val fabrica = CorpalivViewModelFactory(
+        mockk<CorpalivDatabase>(relaxed = true),
+        mockk<SesionLocal>(relaxed = true)
+    )
 
     @Test
     fun creaCadaViewModelDeLaApp() {
@@ -24,6 +28,8 @@ class CorpalivViewModelFactoryTest {
         assertTrue(fabrica.create(ColaboracionViewModel::class.java) is ColaboracionViewModel)
         assertTrue(fabrica.create(ClimaViewModel::class.java) is ClimaViewModel)
         assertTrue(fabrica.create(SolicitudesViewModel::class.java) is SolicitudesViewModel)
+        assertTrue(fabrica.create(AdminProductosViewModel::class.java) is AdminProductosViewModel)
+        assertTrue(fabrica.create(FormularioProductoViewModel::class.java) is FormularioProductoViewModel)
     }
 
     // Una clase cualquiera que la fábrica no conoce.

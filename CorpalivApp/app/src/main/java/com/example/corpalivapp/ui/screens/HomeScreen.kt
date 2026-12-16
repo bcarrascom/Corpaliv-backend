@@ -11,8 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import com.example.corpalivapp.data.model.Usuario
+import com.example.corpalivapp.roles.Rol
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.corpalivapp.ui.components.FondoCorpaliv
+import com.example.corpalivapp.ui.components.LogoCorpaliv
 
 private val VerdeCorpaliv = Color(0xFF28594D)
 
@@ -37,12 +45,25 @@ fun HomeScreen(
     onCatalogoClick: () -> Unit = {},
     onContactoClick: () -> Unit = {},
     onSolicitudesClick: () -> Unit = {},
-    onPanelClick: () -> Unit = {}
+    onPanelClick: () -> Unit = {},
+    onAdminProductosClick: () -> Unit = {},
+    onAdminUsuariosClick: () -> Unit = {},
+    // Sesión iniciada (null = Visitante) y accesos a la cuenta.
+    usuario: Usuario? = null,
+    onIniciarSesionClick: () -> Unit = {},
+    onPerfilClick: () -> Unit = {}
 ) {
+    // Visitante si no hay sesión; si no, el rol de la cuenta.
+    val rol = Rol.deUsuario(usuario)
+
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
+                // Logo propio a la izquierda del nombre de la organización.
+                navigationIcon = {
+                    LogoCorpaliv(modifier = Modifier.padding(start = 12.dp, end = 4.dp))
+                },
                 title = {
                     Text(
                         text = "CORPALIV | Alba Lab",
@@ -55,7 +76,22 @@ fun HomeScreen(
                             alpha = 0.92f
                         ),
                         titleContentColor = MaterialTheme.colorScheme.onSurface
-                    )
+                    ),
+                // A la derecha: "Ingresar" para el Visitante, o el ícono del perfil si hay sesión.
+                actions = {
+                    if (usuario == null) {
+                        TextButton(onClick = onIniciarSesionClick) {
+                            Text("Ingresar")
+                        }
+                    } else {
+                        IconButton(onClick = onPerfilClick) {
+                            Icon(
+                                imageVector = Icons.Filled.AccountCircle,
+                                contentDescription = "Mi perfil"
+                            )
+                        }
+                    }
+                }
             )
         }
     ) { paddingValues ->
@@ -95,6 +131,8 @@ fun HomeScreen(
                     )
                 }
 
+                SaludoSesion(usuario = usuario, rol = rol)
+
                 Text(
                     text = "Descubre cómo participar",
                     style = MaterialTheme.typography.titleLarge,
@@ -123,23 +161,58 @@ fun HomeScreen(
                     onClick = onContactoClick
                 )
 
-                SeccionCard(
-                    titulo = "Mis solicitudes",
-                    descripcion = "Revisa con tu correo el estado de las solicitudes que enviaste.",
-                    textoBoton = "Ver mis solicitudes",
-                    onClick = onSolicitudesClick
-                )
+                // Tarjetas según los privilegios del rol (cada Rol responde distinto).
+                if (rol.puedeEnviarSolicitudes()) {
+                    SeccionCard(
+                        titulo = "Mis solicitudes",
+                        descripcion = "Revisa el estado de las solicitudes que enviaste con tu cuenta.",
+                        textoBoton = "Ver mis solicitudes",
+                        onClick = onSolicitudesClick
+                    )
+                }
 
-                SeccionCard(
-                    titulo = "Panel de vinculación",
-                    descripcion = "Para el equipo de CORPALIV: revisa todas las solicitudes " +
-                            "recibidas y actualiza su estado.",
-                    textoBoton = "Abrir panel",
-                    onClick = onPanelClick
-                )
+                if (rol.puedeVerPanel()) {
+                    SeccionCard(
+                        titulo = "Panel de vinculación",
+                        descripcion = "Para el equipo de CORPALIV: revisa todas las solicitudes " +
+                                "recibidas y actualiza su estado.",
+                        textoBoton = "Abrir panel",
+                        onClick = onPanelClick
+                    )
+                }
+
+                if (rol.puedeAdministrar()) {
+                    SeccionCard(
+                        titulo = "Administrar productos",
+                        descripcion = "Crea, edita y elimina los productos y servicios del catálogo.",
+                        textoBoton = "Administrar productos",
+                        onClick = onAdminProductosClick
+                    )
+
+                    SeccionCard(
+                        titulo = "Usuarios y roles",
+                        descripcion = "Revisa las cuentas y asigna el rol de cada persona.",
+                        textoBoton = "Gestionar usuarios",
+                        onClick = onAdminUsuariosClick
+                    )
+                }
             }
         }
     }
+}
+
+// Dice con quién está la sesión. Sin sesión, la persona navega como Visitante.
+@Composable
+private fun SaludoSesion(usuario: Usuario?, rol: Rol) {
+    var texto = "Estás navegando como visitante. Ingresa para enviar y seguir tus solicitudes."
+    if (usuario != null) {
+        texto = "Hola, ${usuario.nombre} (${rol.nombreVisible})"
+    }
+    Text(
+        text = texto,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onBackground
+    )
 }
 
 @Composable

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carpetas que FileProvider puede prestar a otras apps (la cámara).
+     Solo filesDir/fotos: el resto de los archivos de la app sigue siendo privado. -->
+<paths>
+    <files-path
+        name="fotos"
+        path="fotos/" />
+</paths>

@@ -6,6 +6,8 @@ x-microservice: &microservice
 x-db-credentials: &db-credentials
   DB_USER: corpaliv
   DB_PASSWORD: corpaliv-local
+  # Dentro de Docker, ms-usuarios se encuentra por el nombre de su servicio.
+  USUARIOS_URL: http://ms-usuarios:8084
 
 services:
   db:
@@ -60,6 +62,18 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/corpaliv_colaboraciones
     ports:
       - "8083:8083"
+
+  ms-usuarios:
+    <<: *microservice
+    build:
+      context: .
+      args:
+        SERVICE: ms-usuarios
+    environment:
+      <<: *db-credentials
+      SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/corpaliv_usuarios
+    ports:
+      - "8084:8084"
 
 volumes:
   db-data:
