@@ -111,6 +111,7 @@ Cada microservicio tiene su propia base de datos (`corpaliv_productos`,
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/programas` | Lista todos los programas |
+| GET | `/api/programas/publicados` | Lista los programas publicados y activos |
 | GET | `/api/programas/{id}` | Obtiene uno por id |
 | POST | `/api/programas` | Crea un programa (201) |
 | PUT | `/api/programas/{id}` | Actualiza un programa |
@@ -233,6 +234,17 @@ Reporte: `CorpalivApp/app/build/reports/jacoco/reporteCobertura/html/index.html`
 Cobertura de la lógica (ViewModels, repositorios, validación y clima): **97% de líneas**.
 
 ![Cobertura](docs/cobertura.png)
+
+### Backend de Programas
+
+`ProgramaServiceTest` contiene nueve pruebas unitarias con JUnit y Mockito para el
+listado, la búsqueda por ID, la creación, la actualización y la eliminación.
+
+```powershell
+cd Backend\ms-programas
+.\mvnw.cmd test "-Dtest=ProgramaServiceTest"
+```
+
 
 ## APK firmado
 
