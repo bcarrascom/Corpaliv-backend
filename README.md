@@ -354,6 +354,16 @@ Reporte: `target/site/jacoco/index.html` dentro de cada microservicio. Sin el fi
 (`.\mvnw.cmd test`) también corre `contextLoads`, que levanta el microservicio completo y
 necesita MySQL encendido.
 
+#### Pruebas de Programas
+
+`ProgramaServiceTest` contiene nueve pruebas unitarias con JUnit y Mockito para el
+listado, la búsqueda por ID, la creación, la actualización y la eliminación.
+
+```powershell
+cd Backend\ms-programas
+.\mvnw.cmd test "-Dtest=ProgramaServiceTest"
+```
+
 ## APK firmado
 
 - APK: [`apk/CorpalivApp-release.apk`](apk/CorpalivApp-release.apk)
