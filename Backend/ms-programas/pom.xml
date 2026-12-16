@@ -71,6 +71,41 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<!-- JaCoCo: mide qué líneas de la lógica recorren las pruebas unitarias.
+			     Reporte en target/site/jacoco/index.html al correr .\mvnw.cmd test -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.13</version>
+				<configuration>
+					<!-- Solo la lógica: reglas de negocio (service) y permisos (seguridad).
+					     ClienteUsuarios hace HTTP real y ManejadorPermisos arma respuestas web:
+					     no son lógica que se pruebe con pruebas unitarias. -->
+					<includes>
+						<include>**/service/**</include>
+						<include>**/seguridad/**</include>
+					</includes>
+					<excludes>
+						<exclude>**/ClienteUsuarios*</exclude>
+						<exclude>**/ManejadorPermisos*</exclude>
+					</excludes>
+				</configuration>
+				<executions>
+					<execution>
+						<id>preparar-agente</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>reporte</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
 
