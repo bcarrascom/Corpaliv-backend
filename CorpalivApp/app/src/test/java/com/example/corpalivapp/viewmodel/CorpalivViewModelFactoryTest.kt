@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import com.example.corpalivapp.ReglaDispatcherPrincipal
 import com.example.corpalivapp.data.local.CorpalivDatabase
 import com.example.corpalivapp.data.local.SesionLocal
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -17,7 +19,11 @@ class CorpalivViewModelFactoryTest {
     val reglaDispatcher = ReglaDispatcherPrincipal()
 
     private val fabrica = CorpalivViewModelFactory(
-        mockk<CorpalivDatabase>(relaxed = true),
+        mockk<CorpalivDatabase> {
+            every { programaFavoritoDao() } returns mockk {
+                every { observarIds() } returns flowOf(emptyList())
+            }
+        },
         mockk<SesionLocal>(relaxed = true)
     )
 

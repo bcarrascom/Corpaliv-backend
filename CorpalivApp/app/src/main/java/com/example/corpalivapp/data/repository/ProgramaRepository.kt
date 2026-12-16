@@ -1,21 +1,24 @@
 package com.example.corpalivapp.data.repository
 
-import com.example.corpalivapp.data.local.ProgramaDao
+import com.example.corpalivapp.data.local.ProgramaFavorito
+import com.example.corpalivapp.data.local.ProgramaFavoritoDao
 import com.example.corpalivapp.data.model.Programa
-import kotlinx.coroutines.flow.Flow
+import com.example.corpalivapp.data.remote.ProgramaApiService
 
 class ProgramaRepository(
-    private val programaDao: ProgramaDao
+    private val api: ProgramaApiService,
+    private val favoritoDao: ProgramaFavoritoDao
 ) {
-    fun obtenerTodos(): Flow<List<Programa>> {
-        return programaDao.obtenerTodos()
-    }
+    suspend fun obtenerPublicados(): List<Programa> = api.listarPublicados()
 
-    suspend fun insertar(programa: Programa) {
-        programaDao.insertar(programa)
-    }
+    fun observarFavoritos() = favoritoDao.observarIds()
 
-    suspend fun eliminar(programa: Programa) {
-        programaDao.eliminar(programa)
+    suspend fun guardarFavorito(programaId: Long, favorito: Boolean) {
+        val registro = ProgramaFavorito(programaId)
+        if (favorito) {
+            favoritoDao.insertar(registro)
+        } else {
+            favoritoDao.eliminar(registro)
+        }
     }
 }

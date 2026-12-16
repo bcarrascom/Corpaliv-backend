@@ -4,74 +4,36 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.example.corpalivapp.data.model.Programa
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
-// Versión 3: productos y colaboraciones salieron de Room (ahora vienen de los microservicios).
-@Database(
-    entities = [
-        Programa::class
-    ],
-    version = 3,
-    exportSchema = false
-)
+@Database(entities = [ProgramaFavorito::class], version = 4, exportSchema = false)
 abstract class CorpalivDatabase : RoomDatabase() {
 
-    abstract fun programaDao(): ProgramaDao
+    abstract fun programaFavoritoDao(): ProgramaFavoritoDao
 
     companion object {
+        private val MIGRACION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE programas_favoritos (programaId INTEGER NOT NULL PRIMARY KEY)")
+                db.execSQL("DROP TABLE IF EXISTS programas")
+            }
+        }
+
         @Volatile
         private var INSTANCE: CorpalivDatabase? = null
 
         fun obtenerInstancia(context: Context): CorpalivDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instancia = Room.databaseBuilder(
+                INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     CorpalivDatabase::class.java,
                     "corpaliv_database"
                 )
-                    .addCallback(object : RoomDatabase.Callback() {
-                        override fun onCreate(db: SupportSQLiteDatabase) {
-                            super.onCreate(db)
-
-                            CoroutineScope(Dispatchers.IO).launch {
-                                INSTANCE?.let { database ->
-                                    cargarProgramasIniciales(database)
-                                }
-                            }
-                        }
-                    })
-                    // Si cambia la versión, borra la BD local y la crea de nuevo.
-                    // Sirve mientras Room se reemplaza por los microservicios.
+                    .addMigrations(MIGRACION_3_4)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
-
-                INSTANCE = instancia
-                instancia
-            }
-        }
-
-        private suspend fun cargarProgramasIniciales(
-            database: CorpalivDatabase
-        ) {
-            val programas = listOf(
-                Programa(
-                    nombre = "Programa de inclusión",
-                    descripcion = "Iniciativa orientada a promover " +
-                            "la participación y la inclusión social."
-                ),
-                Programa(
-                    nombre = "Programa de apoyo familiar",
-                    descripcion = "Iniciativa de acompañamiento " +
-                            "y orientación para las familias."
-                )
-            )
-
-            programas.forEach { programa ->
-                database.programaDao().insertar(programa)
+                    .also { INSTANCE = it }
             }
         }
     }

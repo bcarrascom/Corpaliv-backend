@@ -22,7 +22,7 @@ class CorpalivViewModelFactory(
 
         return when {
             modelClass.isAssignableFrom(ProgramaViewModel::class.java) -> {
-                val repository = ProgramaRepository(database.programaDao())
+                val repository = ProgramaRepository(RetrofitClient.programaApi, database.programaFavoritoDao())
                 ProgramaViewModel(repository) as T
             }
 

@@ -37,6 +37,10 @@ object RetrofitClient {
         crearRetrofit(ApiConfig.URL_PRODUCTOS).create(ProductoApiService::class.java)
     }
 
+    val programaApi: ProgramaApiService by lazy {
+        crearRetrofit(ApiConfig.URL_PROGRAMAS).create(ProgramaApiService::class.java)
+    }
+
     val colaboracionApi: ColaboracionApiService by lazy {
         crearRetrofit(ApiConfig.URL_COLABORACIONES).create(ColaboracionApiService::class.java)
     }
